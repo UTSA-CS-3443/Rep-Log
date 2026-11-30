@@ -132,6 +132,9 @@ public class DataManager {
     public void setCurrentUser(User user) {
         if (user != null) {
             currentUser = user;
+            if (!userHasWorkouts(user.getUserId())) {
+                createStarterWorkoutsForUser(user);
+            }
         }
     }
 
@@ -324,7 +327,8 @@ public class DataManager {
                     continue;
                 }
                 String[] fields = line.split(",");
-                workouts.add(new Workout(Integer.parseInt(fields[0]), fields[1], fields[2]));
+                workouts.add(new Workout(Integer.parseInt(fields[0]),
+                        Integer.parseInt(fields[1]), fields[2], fields[3]));
             }
             scanner.close();
 
@@ -378,12 +382,78 @@ public class DataManager {
 
     public ArrayList<Workout> getWorkoutsByCategory(String category) {
         ArrayList<Workout> result = new ArrayList<>();
+        if (currentUser == null) {
+            return result;
+        }
         for (Workout workout : workouts) {
-            if (workout.getCategory().equalsIgnoreCase(category)) {
+            if (workout.getUserId() == currentUser.getUserId()
+                    && workout.getCategory().equalsIgnoreCase(category)) {
                 result.add(workout);
             }
         }
         return result;
+    }
+
+    public boolean userHasWorkouts(int userId) {
+        for (Workout workout : workouts) {
+            if (workout.getUserId() == userId) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public int getNextWorkoutId() {
+        int maxId = 0;
+        for (Workout workout : workouts) {
+            if (workout.getWorkoutId() > maxId) {
+                maxId = workout.getWorkoutId();
+            }
+        }
+        return maxId + 1;
+    }
+
+    private void createStarterWorkoutsForUser(User user) {
+        ArrayList<Workout> templates = new ArrayList<>();
+        for (Workout workout : workouts) {
+            if (workout.getUserId() == 0) {
+                templates.add(workout);
+            }
+        }
+        try {
+            BufferedWriter workoutWriter = new BufferedWriter(new FileWriter(workoutsDataFilename, true));
+            BufferedWriter exerciseWriter = new BufferedWriter(new FileWriter(exercisesDataFilename, true));
+            BufferedWriter linkWriter = new BufferedWriter(new FileWriter(workoutExercisesDataFilename, true));
+
+            for (Workout template : templates) {
+                Workout copy = new Workout(getNextWorkoutId(), user.getUserId(),
+                        template.getName(), template.getCategory());
+                workouts.add(copy);
+                workoutWriter.write(copy.getWorkoutId() + "," + copy.getUserId() + ","
+                        + copy.getName() + "," + copy.getCategory());
+                workoutWriter.newLine();
+
+                for (Exercise original : template.getExercises()) {
+                    Exercise exerciseCopy = new Exercise(getNextExerciseId(), original.getName(),
+                            original.getTargetSets(), original.getTargetReps(),
+                            original.getTargetWeight());
+                    exercises.add(exerciseCopy);
+                    copy.addExercise(exerciseCopy);
+                    exerciseWriter.write(exerciseCopy.getExerciseId() + "," + exerciseCopy.getName()
+                            + "," + exerciseCopy.getTargetSets() + "," + exerciseCopy.getTargetReps()
+                            + "," + exerciseCopy.getTargetWeight());
+                    exerciseWriter.newLine();
+                    linkWriter.write(copy.getWorkoutId() + "," + exerciseCopy.getExerciseId());
+                    linkWriter.newLine();
+                }
+            }
+
+            workoutWriter.close();
+            exerciseWriter.close();
+            linkWriter.close();
+        } catch (IOException e) {
+            System.out.println("Error creating starter workouts: " + e.getMessage());
+        }
     }
 
     public int getNextExerciseId() {
