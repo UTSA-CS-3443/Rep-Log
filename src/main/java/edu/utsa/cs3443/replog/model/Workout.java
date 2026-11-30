@@ -6,12 +6,14 @@ import java.util.Objects;
 
 public class Workout {
     private final int workoutId;
+    private final int userId;
     private final String name;
     private final String category;
     private final ArrayList<Exercise> exercises = new ArrayList<>();
 
-    public Workout(int workoutId, String name, String category) {
+    public Workout(int workoutId, int userId, String name, String category) {
         this.workoutId = workoutId;
+        this.userId = userId;
         this.name = name;
         this.category = category;
     }
@@ -20,11 +22,15 @@ public class Workout {
         return workoutId;
     }
 
+    public int getUserId() {
+        return userId;
+    }
+
     public String getName() {
         return name;
     }
 
-    public String getCategory(){
+    public String getCategory() {
         return category;
     }
 
