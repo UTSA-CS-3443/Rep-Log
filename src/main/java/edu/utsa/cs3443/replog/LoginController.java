@@ -8,31 +8,57 @@ import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 
+/**
+ * Controller for the login screen, the first screen of RepLog. Checks the
+ * entered username and password against the saved accounts through the
+ * {@link DataManager}. On success, logs the user in and opens the home
+ * screen. Also lets new users open the create-account screen.
+ *
+ * @author Nathan Dang
+ */
 public class LoginController extends BaseController {
 
+    /** Text field for the username. */
     @FXML
     private TextField usernameField;
 
+    /** Password field for the password; hides the characters as they are typed. */
     @FXML
     private PasswordField passwordField;
 
+    /** Label that shows login error messages. */
     @FXML
     private Label errorLabel;
 
+    /**
+     * Called automatically by JavaFX after the FXML file is loaded.
+     * Gets the shared DataManager and prepares the screen.
+     */
     @FXML
     private void initialize() {
         dataManager = DataManager.getInstance();
         loadData();
     }
 
+    /**
+     * Prepares the login screen by clearing any error message.
+     */
     private void loadData() {
         errorLabel.setText("");
     }
 
+    /**
+     * Handles the Login button. Shows an error if either field is empty or
+     * if no account matches the username and password. Otherwise, logs the
+     * user in and opens the home screen. On a user's first login, the
+     * DataManager also gives them their own copies of the starter workouts.
+     *
+     * @param event the button click event
+     */
     @FXML
     public void onLoginClicked(ActionEvent event) {
 
-        String username = usernameField.getText();
+        String username = usernameField.getText().trim();
         String password = passwordField.getText();
 
         if (username.isEmpty() || password.isEmpty()) {
@@ -51,6 +77,12 @@ public class LoginController extends BaseController {
         switchScreen("Home-screen-view");
     }
 
+    /**
+     * Handles the Create Account button by opening the account
+     * information screen, where a new account can be made.
+     *
+     * @param event the button click event
+     */
     @FXML
     public void onAddAccountClicked(ActionEvent event) {
         switchScreen("AccountInfo-view");
