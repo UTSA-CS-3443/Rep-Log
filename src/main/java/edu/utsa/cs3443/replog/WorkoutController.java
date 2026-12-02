@@ -25,7 +25,7 @@ import javafx.scene.text.FontWeight;
 /**
  * Controller for the workout screen, shown when the user starts a workout.
  * Lists every exercise in the selected workout with a checkbox, its target
- * sets, reps, and weight, and an Edit button. The user checks off exercises
+ * sets, reps, and weight, and Edit and Delete buttons. The user checks off exercises
  * as they finish them. Clicking Finish saves a {@link WorkoutSession}
  * containing the checked exercises and opens the history screen.
  *
@@ -96,7 +96,7 @@ public class WorkoutController extends BaseController {
 
     /**
      * Builds the row for one exercise: a checkbox with the exercise name,
-     * its target sets, reps, and weight, and an Edit button.
+     * its target sets, reps, and weight, and Edit and Delete buttons.
      *
      * @param exercise the exercise to show
      * @return the finished row
@@ -128,7 +128,13 @@ public class WorkoutController extends BaseController {
         editButton.setStyle("-fx-background-color: #323232; -fx-border-color: #e1b531;");
         editButton.setOnAction(event -> openEditScreen(exercise));
 
-        row.getChildren().addAll(checkBox, infoLabel, spacer, editButton);
+        Button deleteButton = new Button("Delete");
+        deleteButton.setTextFill(Color.web("#e05252"));
+        deleteButton.setFont(Font.font("System", FontWeight.BOLD, 14));
+        deleteButton.setStyle("-fx-background-color: #323232; -fx-border-color: #e05252;");
+        deleteButton.setOnAction(event -> openDeleteScreen(exercise, row));
+
+        row.getChildren().addAll(checkBox, infoLabel, spacer, editButton, deleteButton);
         return row;
     }
 
@@ -143,6 +149,23 @@ public class WorkoutController extends BaseController {
             EditExerciseController.show(stage, exercise, () -> loadData());
         } catch (IOException e) {
             System.out.println("Could not open the edit exercise screen: " + e.getMessage());
+        }
+    }
+
+    private void openDeleteScreen(Exercise exercise, HBox row) {
+        try {
+            DeleteExerciseController.show(stage, workout, exercise, () -> {
+                int rowIndex = workoutList.getChildren().indexOf(row);
+                workoutList.getChildren().remove(rowIndex);
+                exerciseList.remove(rowIndex);
+                checkBoxes.remove(rowIndex);
+                errorLabel.setText("");
+                if (exerciseList.isEmpty()) {
+                    loadData();
+                }
+            });
+        } catch (IOException e) {
+            errorLabel.setText("Could not open the delete confirmation.");
         }
     }
 

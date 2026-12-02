@@ -5,8 +5,12 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
 
 /**
@@ -699,6 +703,56 @@ public class DataManager {
         } catch (IOException e) {
             System.out.println("Error saving exercise: " + e.getMessage());
         }
+    }
+
+    /**
+     * Removes an exercise from one workout and saves the updated links. The
+     * exercise record stays available to any other workout that uses it.
+     *
+     * @param workout the workout to update
+     * @param exercise the exercise to remove
+     * @throws IOException if the workout link cannot be read or saved
+     */
+    public void removeExerciseFromWorkout(Workout workout, Exercise exercise) throws IOException {
+        if (!workout.getExercises().contains(exercise)) {
+            throw new IOException("Exercise is no longer in this workout.");
+        }
+
+        Path linkFile = Path.of(workoutExercisesDataFilename).toAbsolutePath();
+        List<String> links = Files.readAllLines(linkFile);
+        int linkIndex = findWorkoutExerciseLink(links, workout.getWorkoutId(), exercise.getExerciseId());
+        if (linkIndex < 0) {
+            throw new IOException("Workout exercise link not found.");
+        }
+        links = new ArrayList<>(links);
+        links.remove(linkIndex);
+
+        Path updatedFile = Files.createTempFile(linkFile.getParent(), "workout-exercises-", ".tmp");
+        try {
+            Files.write(updatedFile, links);
+            Files.move(updatedFile, linkFile, StandardCopyOption.ATOMIC_MOVE,
+                    StandardCopyOption.REPLACE_EXISTING);
+        } finally {
+            Files.deleteIfExists(updatedFile);
+        }
+        workout.removeExercise(exercise);
+    }
+
+    private int findWorkoutExerciseLink(List<String> links, int workoutId, int exerciseId) {
+        for (int i = 1; i < links.size(); i++) {
+            String[] fields = links.get(i).split(",", 3);
+            if (fields.length < 2) {
+                continue;
+            }
+            try {
+                if (Integer.parseInt(fields[0]) == workoutId && Integer.parseInt(fields[1]) == exerciseId) {
+                    return i;
+                }
+            } catch (NumberFormatException e) {
+                // Leave unrecognized rows as they were.
+            }
+        }
+        return -1;
     }
 
     /**
