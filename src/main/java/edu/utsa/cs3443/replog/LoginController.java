@@ -7,6 +7,8 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 
 /**
  * Controller for the login screen, the first screen of RepLog. Checks the
@@ -30,6 +32,10 @@ public class LoginController extends BaseController {
     @FXML
     private Label errorLabel;
 
+    /** Image view that shows our apps logo. */
+    @FXML
+    private ImageView logoImageView;
+
     /**
      * Called automatically by JavaFX after the FXML file is loaded.
      * Gets the shared DataManager and prepares the screen.
@@ -37,6 +43,7 @@ public class LoginController extends BaseController {
     @FXML
     private void initialize() {
         dataManager = DataManager.getInstance();
+        logoImageView.setImage(new Image(getClass().getResourceAsStream("images/logo.png")));
         loadData();
     }
 
