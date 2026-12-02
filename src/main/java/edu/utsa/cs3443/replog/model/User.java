@@ -25,25 +25,23 @@ public class User {
     /** The user's body weight in pounds when they started using RepLog. */
     private double startingWeight;
 
-    /**
-     * Creates a user account.
+        /**
+     * Creates a user account. The profile values are checked by
+     * {@link #updateProfile}, so an invalid account cannot be created.
      *
      * @param userId         unique ID for the user
-     * @param username       name used to log in
+     * @param username       name used to log in; cannot be empty
      * @param name           the user's display name
-     * @param email          the user's email address
+     * @param email          the user's email address; must contain "@"
      * @param password       the user's password
-     * @param age            the user's age in years
-     * @param startingWeight the user's starting body weight in pounds
+     * @param age            the user's age in years; must be greater than 0
+     * @param startingWeight the user's starting body weight in pounds; must be greater than 0
+     * @throws IllegalArgumentException if any profile value is invalid
      */
     public User(int userId, String username, String name, String email, String password, int age, double startingWeight) {
         this.userId = userId;
-        this.username = username;
-        this.name = name;
-        this.email = email;
         this.password = password;
-        this.age = age;
-        this.startingWeight = startingWeight;
+        updateProfile(username, name, email, age, startingWeight);
     }
 
     /**
