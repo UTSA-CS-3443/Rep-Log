@@ -8,19 +8,40 @@ import java.util.ArrayList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 
+/**
+ * Controller for the Workout History screen. Shows the logged-in user's
+ * completed workouts, newest first, along with their total number of
+ * workouts and total volume lifted. All values are calculated from the
+ * saved sessions loaded by the {@link DataManager}.
+ *
+ * @author CtrlAltElite
+ */
 public class HistoryController extends BaseController {
 
+    /** Label for the screen title, such as "Nathan's History". */
     @FXML private Label historyTitleLabel;
+    /** Label for the greeting under the title. */
     @FXML private Label historySubtitleLabel;
+    /** Label that shows the stats and the list of past workouts. */
     @FXML private Label statsLabel;
 
+    /**
+     * Called automatically by JavaFX after the FXML file is loaded.
+     * Gets the shared DataManager and fills in the screen.
+     */
     @FXML
     public void initialize() {
         dataManager = DataManager.getInstance();
         loadData();
     }
 
-    /** Builds the stats text from the current user's saved sessions. */
+    /**
+     * Loads the current user's saved workout sessions and displays them.
+     * Shows the total number of workouts, the total volume lifted across
+     * every set (reps x weight), and a one-line summary of each session,
+     * newest first. If the user has no sessions yet, shows a message
+     * telling them to finish a workout instead.
+     */
     public void loadData() {
         User user = dataManager.getCurrentUser();
         historyTitleLabel.setText(user.getName() + "'s History");

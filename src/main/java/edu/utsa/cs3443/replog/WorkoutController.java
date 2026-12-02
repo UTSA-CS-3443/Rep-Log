@@ -22,18 +22,39 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 
+/**
+ * Controller for the workout screen, shown when the user starts a workout.
+ * Lists every exercise in the selected workout with a checkbox, its target
+ * sets, reps, and weight, and an Edit button. The user checks off exercises
+ * as they finish them. Clicking Finish saves a {@link WorkoutSession}
+ * containing the checked exercises and opens the history screen.
+ *
+ * @author CtrlAltElite
+ */
 public class WorkoutController extends BaseController {
 
+    /** Label for the screen title, such as "Push Day". */
     @FXML private Label titleLabel;
+    /** Message shown when the workout has no exercises. */
     @FXML private Label emptyLabel;
+    /** Label that shows error messages. */
     @FXML private Label errorLabel;
+    /** Container that holds one row per exercise. */
     @FXML private VBox workoutList;
+    /** Button that finishes and saves the workout. */
     @FXML private Button finishButton;
 
+    /** The workout template being done. */
     private Workout workout;
+    /** The exercises shown on screen, in the same order as the checkboxes. */
     private ArrayList<Exercise> exerciseList;
+    /** One checkbox per exercise, used to mark which exercises were done. */
     private ArrayList<CheckBox> checkBoxes;
 
+    /**
+     * Called automatically by JavaFX after the FXML file is loaded.
+     * Gets the shared DataManager, sets up empty lists, and fills in the screen.
+     */
     @FXML
     public void initialize() {
         dataManager = DataManager.getInstance();
@@ -42,6 +63,12 @@ public class WorkoutController extends BaseController {
         loadData();
     }
 
+    /**
+     * Loads the workout selected on the previous screen and builds a row for
+     * each of its exercises. If there is no workout or it has no exercises,
+     * shows the empty message and disables the Finish button. Also called
+     * again after an exercise is edited, to refresh the rows.
+     */
     public void loadData() {
         workout = dataManager.getCurrentWorkout();
         errorLabel.setText("");
@@ -67,6 +94,13 @@ public class WorkoutController extends BaseController {
         }
     }
 
+    /**
+     * Builds the row for one exercise: a checkbox with the exercise name,
+     * its target sets, reps, and weight, and an Edit button.
+     *
+     * @param exercise the exercise to show
+     * @return the finished row
+     */
     private HBox buildRow(Exercise exercise) {
         HBox row = new HBox(10);
         row.setAlignment(Pos.CENTER_LEFT);
@@ -98,6 +132,12 @@ public class WorkoutController extends BaseController {
         return row;
     }
 
+    /**
+     * Opens the Edit Exercise screen for an exercise. When the changes are
+     * saved, this screen reloads to show the updated values.
+     *
+     * @param exercise the exercise to edit
+     */
     private void openEditScreen(Exercise exercise) {
         try {
             EditExerciseController.show(stage, exercise, () -> loadData());
@@ -106,6 +146,14 @@ public class WorkoutController extends BaseController {
         }
     }
 
+    /**
+     * Formats an exercise's targets for display, such as
+     * "3 sets x 8 reps @ 120 lbs" or "3 sets x 10 reps (bodyweight)".
+     * Whole-number weights are shown without a decimal point.
+     *
+     * @param exercise the exercise to describe
+     * @return the formatted text
+     */
     private String formatInfo(Exercise exercise) {
         String info = exercise.getTargetSets() + " sets x " + exercise.getTargetReps() + " reps";
         double weight = exercise.getTargetWeight();
@@ -119,6 +167,13 @@ public class WorkoutController extends BaseController {
         return info;
     }
 
+    /**
+     * Handles the Finish button. Shows an error if no exercises are checked.
+     * Otherwise, creates a new workout session dated today, adds one set entry
+     * for each target set of every checked exercise (using the exercise's
+     * target reps and weight), saves the session for the current user, and
+     * opens the history screen. Unchecked exercises are left out of the session.
+     */
     @FXML
     protected void onFinishClicked() {
         int checkedCount = 0;
