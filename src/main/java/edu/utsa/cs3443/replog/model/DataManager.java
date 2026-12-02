@@ -738,6 +738,15 @@ public class DataManager {
         workout.removeExercise(exercise);
     }
 
+    /**
+     * Finds the row in the workout-exercise link file that connects a workout
+     * to an exercise. Skips the header row and any rows that can't be read.
+     *
+     * @param links      every line of the link file, including the header
+     * @param workoutId  the workout's ID
+     * @param exerciseId the exercise's ID
+     * @return the index of the matching line, or -1 if there is none
+     */
     private int findWorkoutExerciseLink(List<String> links, int workoutId, int exerciseId) {
         for (int i = 1; i < links.size(); i++) {
             String[] fields = links.get(i).split(",", 3);
